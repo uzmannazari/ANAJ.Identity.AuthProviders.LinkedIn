@@ -1,6 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Specialized;
+using System.Text;
 using System.Web;
+using Newtonsoft.Json;
 using DotNetNuke.Common;
 using ANAJ.Identity.AuthProviders.LinkedIn.Components;
 using DotNetNuke.Entities.Users;
@@ -165,11 +167,39 @@ namespace ANAJ.Identity.AuthProviders.LinkedIn
         }
 
         /// <summary>
-        /// Detects a LinkedIn authorization-code callback using the standard OAuth code parameter.
+        /// Detects only callbacks that were started by this LinkedIn provider.
+        /// Multiple DNN authenticator controls can share the same login page, and OAuth providers
+        /// all return the standard code/state query parameters. Checking the provider embedded
+        /// in state prevents LinkedIn from processing GitHub, Google, or any other provider callback.
         /// </summary>
         private bool IsLinkedInCallback()
         {
-            return !string.IsNullOrWhiteSpace(Request.QueryString["code"]);
+            if (string.IsNullOrWhiteSpace(Request.QueryString["code"])) return false;
+
+            var state = TryDecodeState(Request.QueryString["state"]);
+            return state != null &&
+                   string.Equals(state.provider, AuthSystemApplicationName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Best-effort state decoder used only for callback routing. Full state validation still
+        /// happens inside LinkedInOAuthClient.CompleteCallback before any token exchange occurs.
+        /// </summary>
+        private LinkedInCallbackState TryDecodeState(string state)
+        {
+            if (string.IsNullOrWhiteSpace(state)) return null;
+
+            try
+            {
+                var bytes = HttpServerUtility.UrlTokenDecode(state);
+                if (bytes == null || bytes.Length == 0) return null;
+                var json = Encoding.UTF8.GetString(bytes);
+                return JsonConvert.DeserializeObject<LinkedInCallbackState>(json);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         /// <summary>

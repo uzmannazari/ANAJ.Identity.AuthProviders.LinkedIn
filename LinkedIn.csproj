@@ -95,7 +95,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="License.txt" />
+    <Content Include="LICENSE.txt" />
     <Content Include="Login.ascx" />
     <Content Include="module.css" />
     <Content Include="ReleaseNotes.txt" />
@@ -136,7 +136,7 @@
     <Extension>zip</Extension>
     <DNNFileName>ANAJ.Identity.AuthProviders.LinkedIn</DNNFileName>
     <PackageName>ANAJ.Identity.AuthProviders.LinkedIn</PackageName>
-    <PackageVersion>01.00.00</PackageVersion>
+    <PackageVersion>01.00.01</PackageVersion>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="BuildScripts\ModulePackage.targets" />

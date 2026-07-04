@@ -8,7 +8,7 @@ DNN Package Type: Authentication System
 Authentication System Name: LinkedIn
 Minimum DNN Version: 9.10.02
 Target Framework: .NET Framework 4.8.1
-Current Package Version: 01.00.00
+Current Package Version: 01.00.01
 
 Overview
 --------
@@ -118,8 +118,8 @@ The project includes a lightweight BuildScripts folder based on the simple
 SMSConnectorPro packaging style.
 
 A Release|AnyCPU build automatically creates:
-- Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.00_Install.zip
-- Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.00_Source.zip
+- Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.01_Install.zip
+- Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.01_Source.zip
 
 The build script intentionally does not include the private ANAJ commercial
 build pipeline, obfuscator entry points, hash tools, or developer-specific
@@ -139,6 +139,11 @@ msbuild LinkedIn.csproj /p:Configuration=Release /p:Platform=AnyCPU
 
 Release History
 ---------------
+
+01.00.01
+- Fixed shared OAuth callback routing so LinkedIn only handles callbacks whose state.provider is LinkedIn.
+- Fixed malformed Visual Studio solution project path.
+- Aligned project content include for LICENSE.txt casing.
 
 01.00.00
 - Initial LinkedIn OpenID Connect authentication provider for DNN.
