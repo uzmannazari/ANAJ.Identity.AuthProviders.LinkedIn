@@ -1,6 +1,6 @@
 <dotnetnuke type="Package" version="5.0">
   <packages>
-    <package name="ANAJ_LinkedInAuthentication" type="Auth_System" version="01.00.00">
+    <package name="ANAJ_LinkedInAuthentication" type="Auth_System" version="01.00.01">
       <friendlyName>ANAJ LinkedIn Authentication</friendlyName>
       <description>DNN Authentication Provider for LinkedIn OpenID Connect.</description>
       <owner>
@@ -29,7 +29,7 @@
             <assembly>
               <name>ANAJ.Identity.AuthProviders.LinkedIn.dll</name>
               <path>bin</path>
-              <version>01.00.00</version>
+              <version>01.00.01</version>
             </assembly>
           </assemblies>
         </component>
