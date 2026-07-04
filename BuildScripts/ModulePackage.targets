@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!--
+    Simple DNN authentication provider packaging target.
+    This target intentionally mirrors the lightweight SMSConnectorPro build script style:
+    no commercial build pipeline, no obfuscator entry points, and no ANAJ-specific private scripts.
+
+    It runs automatically after a successful Release|AnyCPU build and creates:
+      Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.00_Install.zip
+      Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.00_Source.zip
+  -->
+ 
+  <PropertyGroup>
+    <DNNFileName Condition="'$(DNNFileName)' == ''">ANAJ.Identity.AuthProviders.LinkedIn</DNNFileName>
+    <PackageName Condition="'$(PackageName)' == ''">ANAJ.Identity.AuthProviders.LinkedIn</PackageName>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">01.00.00</PackageVersion>
+    <PackageOutputDirectory Condition="'$(PackageOutputDirectory)' == ''">$(MSBuildProjectDirectory)\Install</PackageOutputDirectory>
+
+    <PackageWorkingDirectory>$(MSBuildProjectDirectory)\obj\Package</PackageWorkingDirectory>
+    <InstallWorkingDirectory>$(PackageWorkingDirectory)\Install</InstallWorkingDirectory>
+    <SourceWorkingDirectory>$(PackageWorkingDirectory)\Source</SourceWorkingDirectory>
+    <ResourceWorkingDirectory>$(PackageWorkingDirectory)\Resources</ResourceWorkingDirectory>
+
+    <ResourcesZipPath>$(PackageWorkingDirectory)\Resources.zip</ResourcesZipPath>
+    <InstallPackagePath>$(PackageOutputDirectory)\$(PackageName)_$(PackageVersion)_Install.zip</InstallPackagePath>
+    <SourcePackagePath>$(PackageOutputDirectory)\$(PackageName)_$(PackageVersion)_Source.zip</SourcePackagePath>
+  </PropertyGroup>
+
+  <Target Name="PackageModule" AfterTargets="Build" Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+
+    <Message Text="LinkedIn authentication provider packaging started..." Importance="high" />
+    <Message Text="Install package output: $(InstallPackagePath)" Importance="high" />
+
+    <RemoveDir Directories="$(PackageWorkingDirectory)" Condition="Exists('$(PackageWorkingDirectory)')" />
+    <MakeDir Directories="$(PackageOutputDirectory)" />
+    <MakeDir Directories="$(InstallWorkingDirectory)\bin" />
+    <MakeDir Directories="$(ResourceWorkingDirectory)\App_LocalResources" />
+
+    <!--
+      The DNN manifest installs Resources.zip into:
+      DesktopModules/AuthenticationServices/LinkedIn
+      Therefore this ZIP must contain the provider controls and resources at its root.
+    -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Login.ascx" DestinationFolder="$(ResourceWorkingDirectory)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Settings.ascx" DestinationFolder="$(ResourceWorkingDirectory)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\module.css" DestinationFolder="$(ResourceWorkingDirectory)" Condition="Exists('$(MSBuildProjectDirectory)\module.css')" />
+
+    <ItemGroup>
+      <ProviderResourceFiles Include="$(MSBuildProjectDirectory)\App_LocalResources\*.resx" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ProviderResourceFiles)" DestinationFolder="$(ResourceWorkingDirectory)\App_LocalResources" />
+
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;if (Test-Path '$(ResourcesZipPath)') { Remove-Item '$(ResourcesZipPath)' -Force }; Compress-Archive -Path '$(ResourceWorkingDirectory)\*' -DestinationPath '$(ResourcesZipPath)' -Force&quot;" />
+
+    <!-- Install package files -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\$(DNNFileName).dnn" DestinationFolder="$(InstallWorkingDirectory)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\License.txt" DestinationFolder="$(InstallWorkingDirectory)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\ReleaseNotes.txt" DestinationFolder="$(InstallWorkingDirectory)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(InstallWorkingDirectory)\bin" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(InstallWorkingDirectory)\bin" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    <Copy SourceFiles="$(ResourcesZipPath)" DestinationFolder="$(InstallWorkingDirectory)" />
+
+    <!-- Create install ZIP -->
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;if (Test-Path '$(InstallPackagePath)') { Remove-Item '$(InstallPackagePath)' -Force }; Compress-Archive -Path '$(InstallWorkingDirectory)\*' -DestinationPath '$(InstallPackagePath)' -Force&quot;" />
+
+    <!-- Create source ZIP -->
+    <MakeDir Directories="$(SourceWorkingDirectory)" />
+    <ItemGroup>
+      <SourceFiles Include="$(MSBuildProjectDirectory)\**\*.*"
+                   Exclude="$(MSBuildProjectDirectory)\bin\**\*.*;
+                            $(MSBuildProjectDirectory)\obj\**\*.*;
+                            $(MSBuildProjectDirectory)\Install\**\*.*;
+                            $(MSBuildProjectDirectory)\.vs\**\*.*;
+                            $(MSBuildProjectDirectory)\packages\**\*.*;
+                            $(MSBuildProjectDirectory)\*.csproj.user" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SourceFiles)" DestinationFiles="@(SourceFiles->'$(SourceWorkingDirectory)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;if (Test-Path '$(SourcePackagePath)') { Remove-Item '$(SourcePackagePath)' -Force }; Compress-Archive -Path '$(SourceWorkingDirectory)\*' -DestinationPath '$(SourcePackagePath)' -Force&quot;" />
+
+    <Message Text="LinkedIn authentication provider install package created: $(InstallPackagePath)" Importance="high" />
+    <Message Text="LinkedIn authentication provider source package created: $(SourcePackagePath)" Importance="high" />
+
+  </Target>
+</Project>

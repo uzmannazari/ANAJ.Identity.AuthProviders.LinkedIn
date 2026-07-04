@@ -1,0 +1,168 @@
+ANAJ Identity Auth Providers - LinkedIn
+======================================
+
+Package
+-------
+Name: ANAJ.Identity.AuthProviders.LinkedIn
+DNN Package Type: Authentication System
+Authentication System Name: LinkedIn
+Minimum DNN Version: 9.10.02
+Target Framework: .NET Framework 4.8.1
+Current Package Version: 01.00.00
+
+Overview
+--------
+ANAJ.Identity.AuthProviders.LinkedIn is a DotNetNuke / DNN authentication
+provider that integrates LinkedIn Sign In through LinkedIn OpenID Connect.
+The provider is designed for DNN portals that need a maintainable LinkedIn
+login option with safe callback handling, profile synchronization, optional
+user creation, optional email-based account linking, and DNN-compatible
+profile photo storage.
+
+Key Features
+------------
+- LinkedIn OpenID Connect login using authorization code flow.
+- LinkedIn userinfo retrieval from the OIDC userinfo endpoint.
+- Secure callback state validation with nonce and redirect URI checks.
+- Configurable authorization, token, userinfo, JWKS, and issuer settings.
+- Configurable client id and client secret.
+- Optional automatic user creation.
+- Optional automatic account linking by LinkedIn email.
+- Optional requirement for verified LinkedIn email before auto-linking.
+- Configurable username strategy:
+  - LinkedIn subject identifier
+  - LinkedIn email address
+- Configurable DNN profile mapping through JSON.
+- Profile synchronization on login.
+- DNN-compatible profile photo synchronization:
+  - Downloads the LinkedIn picture URL.
+  - Stores the image in the DNN user folder.
+  - Registers the image in the DNN file system.
+  - Stores the internal DNN FileId in the built-in Photo profile property.
+- Optional role assignment after successful login.
+- Debug logging that is only written when EnableDebugLog is enabled.
+- Critical authentication and settings failures are still logged normally.
+- Build packaging through a simple Release build MSBuild target.
+
+Default LinkedIn / DNN Profile Mapping Sources
+----------------------------------------------
+The provider exposes these LinkedIn-derived source keys for profile mapping:
+
+- sub
+  LinkedIn subject identifier. This is the stable LinkedIn account id from
+  the OpenID Connect id token / userinfo response.
+
+- name
+  Full display name returned by LinkedIn.
+
+- given_name
+  First name returned by LinkedIn.
+
+- family_name
+  Last name returned by LinkedIn.
+
+- email
+  Email address returned by LinkedIn when the email scope is available.
+
+- email_verified
+  Boolean email verification status returned by LinkedIn.
+
+- locale
+  Locale returned by LinkedIn when available.
+
+- picture
+  Raw LinkedIn-hosted picture URL.
+
+- picture_url
+  Alias for the raw LinkedIn-hosted picture URL. This is useful when a portal
+  wants to store the external URL in a custom text profile field.
+
+- downloaded_picture
+  Internal DNN FileId of the downloaded profile picture. This is the correct
+  source for DNN's built-in Photo profile property.
+
+- externalVerified
+  Constant value "true" after a successful LinkedIn authentication.
+
+- authProvider
+  Constant value "LinkedIn".
+
+Important DNN Photo Behavior
+----------------------------
+DNN's built-in user profile Photo property is not a public URL field. It must
+contain the numeric FileId of a file registered in DNN's file system. If a raw
+LinkedIn picture URL is stored in the Photo property, DNN components such as
+ViewProfile and DnnImageHandler can fail while parsing the value as an integer.
+
+This provider avoids that problem by downloading the LinkedIn picture into the
+user's DNN folder and storing the resulting internal FileId in the Photo
+property. If an older mapping still maps Photo to picture, the provider keeps
+backward compatibility by using the downloaded FileId instead of the raw URL.
+
+Logging Policy
+--------------
+Normal diagnostic logging is controlled by EnableDebugLog. When disabled, the
+provider avoids noisy operational logs.
+
+The provider still logs important failures that must not be hidden, including:
+- LinkedIn callback failures.
+- Token exchange failures.
+- Invalid id token / issuer / audience / signature validation failures.
+- Settings load/save failures.
+- DNN user creation or update failures.
+- Profile image download exceptions that could affect profile synchronization.
+
+Build and Packaging
+-------------------
+The project includes a lightweight BuildScripts folder based on the simple
+SMSConnectorPro packaging style.
+
+A Release|AnyCPU build automatically creates:
+- Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.00_Install.zip
+- Install\ANAJ.Identity.AuthProviders.LinkedIn_01.00.00_Source.zip
+
+The build script intentionally does not include the private ANAJ commercial
+build pipeline, obfuscator entry points, hash tools, or developer-specific
+build settings.
+
+Build prerequisites:
+- Visual Studio / MSBuild capable of building .NET Framework 4.8.1 web
+  application projects.
+- PowerShell with Compress-Archive support.
+- A local DNN installation with required DNN assemblies in the DNN bin folder.
+- Build from the module project folder or pass DnnRootPath / DnnBinPath
+  explicitly if the module is not located under a standard DNN DesktopModules
+  path.
+
+Typical build command:
+msbuild LinkedIn.csproj /p:Configuration=Release /p:Platform=AnyCPU
+
+Release History
+---------------
+
+01.00.00
+- Initial LinkedIn OpenID Connect authentication provider for DNN.
+- Added LinkedIn authorization code callback handling.
+- Added token exchange and userinfo retrieval.
+- Added id token validation.
+- Added support for LinkedIn issuer variations observed in production.
+- Added automatic DNN user creation.
+- Added optional account linking by email.
+- Added optional verified-email requirement for account linking.
+- Added profile synchronization on login.
+- Added configurable profile mapping JSON.
+- Added default mapping sources for sub, name, given_name, family_name, email,
+  email_verified, locale, picture, picture_url, downloaded_picture,
+  externalVerified, and authProvider.
+- Added DNN-compatible LinkedIn profile photo synchronization.
+- Added safe behavior for DNN Photo profile property by storing internal
+  FileId instead of external URLs.
+- Added backward compatibility for older Photo -> picture mappings.
+- Added optional role assignment after successful LinkedIn login.
+- Added debug logging switch.
+- Restricted non-critical logs to debug mode.
+- Preserved critical authentication and settings logs.
+- Added English implementation comments for maintainability.
+- Replaced private ANAJ commercial build scripts with a simple MSBuild
+  packaging target.
+- Added complete ReleaseNotes.txt and License.txt files.

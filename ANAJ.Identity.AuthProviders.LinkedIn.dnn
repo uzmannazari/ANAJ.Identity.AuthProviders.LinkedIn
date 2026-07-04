@@ -1,0 +1,45 @@
+<dotnetnuke type="Package" version="5.0">
+  <packages>
+    <package name="ANAJ_LinkedInAuthentication" type="Auth_System" version="01.00.00">
+      <friendlyName>ANAJ LinkedIn Authentication</friendlyName>
+      <description>DNN Authentication Provider for LinkedIn OpenID Connect.</description>
+      <owner>
+        <name>ANAJ</name>
+        <organization>ANAJ</organization>
+        <url>https://anaj-group.com</url>
+        <email>support@ANAJ-group.com</email>
+      </owner>
+      <license src="License.txt" />
+      <releaseNotes src="ReleaseNotes.txt" />
+      <azureCompatible>True</azureCompatible>
+      <dependencies>
+        <dependency type="CoreVersion">09.10.02</dependency>
+      </dependencies>
+      <components>
+        <component type="AuthenticationSystem">
+          <authenticationService>
+            <type>LinkedIn</type>
+            <settingsControlSrc>DesktopModules/AuthenticationServices/LinkedIn/Settings.ascx</settingsControlSrc>
+            <loginControlSrc>DesktopModules/AuthenticationServices/LinkedIn/Login.ascx</loginControlSrc>
+            <logoffControlSrc />
+          </authenticationService>
+        </component>
+        <component type="Assembly">
+          <assemblies>
+            <assembly>
+              <name>ANAJ.Identity.AuthProviders.LinkedIn.dll</name>
+              <path>bin</path>
+              <version>01.00.00</version>
+            </assembly>
+          </assemblies>
+        </component>
+        <component type="ResourceFile">
+          <resourceFiles>
+            <basePath>DesktopModules/AuthenticationServices/LinkedIn</basePath>
+            <resourceFile><name>Resources.zip</name></resourceFile>
+          </resourceFiles>
+        </component>
+      </components>
+    </package>
+  </packages>
+</dotnetnuke>
